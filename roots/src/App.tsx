@@ -1,20 +1,50 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation, useParams } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
+import StoryEntry from './pages/StoryEntry';
 import { useFolkloreVersion } from './services/folkloreService';
 import { fetchCurrentUser } from './services/authService';
 
-const Explore = lazy(() => import('./pages/Explore'));
-const Libraries = lazy(() => import('./pages/Libraries'));
-const Contribute = lazy(() => import('./pages/Contribute'));
-const SignIn = lazy(() => import('./pages/SignIn'));
-const SignUp = lazy(() => import('./pages/SignUp'));
-const StoryEntry = lazy(() => import('./pages/StoryEntry'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-const ForgotPassword = lazy(() => import('./pages/InfoPages').then((m) => ({ default: m.ForgotPassword })));
-const PrivacyPage = lazy(() => import('./pages/InfoPages').then((m) => ({ default: m.PrivacyPage })));
-const TermsPage = lazy(() => import('./pages/InfoPages').then((m) => ({ default: m.TermsPage })));
+const CHUNK_RELOAD_KEY = 'roots-chunk-reload';
+
+function isChunkLoadError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg);
+}
+
+function lazyWithReload<T extends ComponentType>(loader: () => Promise<{ default: T }>) {
+  return lazy(async () => {
+    try {
+      const mod = await loader();
+      try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch {}
+      return mod;
+    } catch (err) {
+      if (isChunkLoadError(err)) {
+        let alreadyReloaded = false;
+        try {
+          alreadyReloaded = sessionStorage.getItem(CHUNK_RELOAD_KEY) === window.location.href;
+          if (!alreadyReloaded) sessionStorage.setItem(CHUNK_RELOAD_KEY, window.location.href);
+        } catch {}
+        if (!alreadyReloaded) {
+          window.location.reload();
+          return new Promise<never>(() => {});
+        }
+      }
+      throw err;
+    }
+  });
+}
+
+const Explore = lazyWithReload(() => import('./pages/Explore'));
+const Libraries = lazyWithReload(() => import('./pages/Libraries'));
+const Contribute = lazyWithReload(() => import('./pages/Contribute'));
+const SignIn = lazyWithReload(() => import('./pages/SignIn'));
+const SignUp = lazyWithReload(() => import('./pages/SignUp'));
+const NotFound = lazyWithReload(() => import('./pages/NotFound'));
+const ForgotPassword = lazyWithReload(() => import('./pages/InfoPages').then((m) => ({ default: m.ForgotPassword })));
+const PrivacyPage = lazyWithReload(() => import('./pages/InfoPages').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazyWithReload(() => import('./pages/InfoPages').then((m) => ({ default: m.TermsPage })));
 
 function lazyPage(node: ReactNode) {
   return <Suspense fallback={null}>{node}</Suspense>;
@@ -58,7 +88,7 @@ const router = createBrowserRouter([
       { path: 'contribute', element: lazyPage(<Contribute />) },
       { path: 'sign-in', element: lazyPage(<SignIn />) },
       { path: 'sign-up', element: lazyPage(<SignUp />) },
-      { path: 'story/:id', element: lazyPage(<StoryEntry />) },
+      { path: 'story/:id', element: <StoryEntry /> },
       { path: 'forgot-password', element: lazyPage(<ForgotPassword />) },
       { path: 'terms', element: lazyPage(<TermsPage />) },
       { path: 'privacy', element: lazyPage(<PrivacyPage />) },
