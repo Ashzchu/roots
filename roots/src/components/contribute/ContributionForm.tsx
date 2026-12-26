@@ -396,6 +396,8 @@ export default function ContributionForm() {
       );
       if (saved) setDraftSavedAt(saved);
       setValues((current) => ({ ...current, declaration: false }));
+      setTouched({});
+      setSubmitAttempted(false);
       if (editParam) {
         setDraftHydratedFor(`${userId ?? 'anon'}:${result.receipt.id}`);
         const next = new URLSearchParams(searchParams);
@@ -1128,8 +1130,7 @@ export default function ContributionForm() {
                   : 'While you write, a draft is kept on this device. It is not a submission until you send it.'}
               </p>
               <p className="contribution__submit-note">
-                Firsthand and family accounts can be published without a link when they explain
-                their source. For other accounts, include an HTTPS reference in the source field.
+                Include whatever source detail you have — optional links are welcome, never required.
               </p>
             </section>
           </form>

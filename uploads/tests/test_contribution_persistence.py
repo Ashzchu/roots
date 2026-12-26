@@ -231,22 +231,36 @@ def test_full_contribution_lifecycle_and_restart_persistence(tmp_path, monkeypat
         "festivals",
     }
 
-    # 8. Failed automatic review (changes_requested) -> saved in DB, then revised cleanly via PATCH.
+    # 8. Short source / community basis without HTTPS URL is now accepted & published immediately.
     draft_text = (
         "Each spring the weavers gather beneath the banyan tree to compare natural indigo "
         "vats, test water alkalinity with ashes, and teach apprentices the knot patterns "
         "that mark each family loom across the hillside."
     )
-    needs_changes = client_restarted.post(
+    direct_pub = client_restarted.post(
         "/api/contributions",
         json=_valid_payload(
-            "Banyan Indigo Gatherings",
+            "Heinzelmannchen Short Source Check",
             draft_text,
-            category="folk-art",
+            category="folktales",
             source_label="Short note",
-            client_request_id="req-asha-rev-0001",
+            account_basis="community",
+            client_request_id="req-asha-direct-0001",
         ),
     )
+    assert direct_pub.status_code == 201
+    assert direct_pub.json()["status"] == "approved"
+
+    # Sensitive contribution still holds as request_changes and can be revised cleanly via PATCH.
+    sensitive_payload = _valid_payload(
+        "Banyan Indigo Gatherings",
+        draft_text,
+        category="folk-art",
+        source_label="Short note",
+        client_request_id="req-asha-rev-0001",
+    )
+    sensitive_payload["sensitive"] = True
+    needs_changes = client_restarted.post("/api/contributions", json=sensitive_payload)
     assert needs_changes.status_code == 201
     nc = needs_changes.json()
     assert nc["status"] == "request_changes"
