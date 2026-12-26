@@ -17,13 +17,11 @@ categories.
 - **Contributory Library** — cultural records browsed/grouped by category,
   with search, filters, story detail pages and full metadata, all served
   from the backend database; new submissions appear after steward approval.
-- **Automatic categorisation** — on submission the backend classifies the
-  record (Folktales, Mythology, Legends, Festivals, Traditions, Cultural
-  Practices, Historical Narratives, Folk Art, Music and Dance, Rituals,
-  Oral Histories) from title + text keywords; uncertain records are marked
-  `uncategorised` for human review instead of being guessed. Existing
-  uncategorised records can be backfilled safely (manual categories are
-  never overwritten).
+- **Automatic categorisation** — on submission (when no category is chosen
+  manually) the backend classifies the record using an offline-trained
+  scikit-learn model (`uploads/backend/ml_classifier.py`) with the existing
+  lexical keyword classifier as fallback; manual categories are never
+  overwritten. See [ML Category Classifier](#ml-category-classifier) below.
 - **Interactive Cultural Atlas** — 2D map (world → country → state →
   district → place) with location pins, category filters, unified search
   and story dossiers.
@@ -42,7 +40,7 @@ categories.
 | Layer | Technology |
 |---|---|
 | Frontend | React 18 + TypeScript (strict) + Vite 6, React Router 6, Leaflet (2D atlas), custom CSS (no UI framework) |
-| Backend | Python 3.13 + FastAPI, SQLAlchemy 2, Pydantic 2, uvicorn, Argon2 |
+| Backend | Python 3.13 + FastAPI, SQLAlchemy 2, Pydantic 2, uvicorn, Argon2, scikit-learn + joblib (offline-trained category classifier) |
 | Database | SQLite demo (`.runtime/demo.sqlite3`, seeded automatically) by default; `DATABASE_URL` supported for Postgres/Turso-style deployments |
 | Tooling | Docker Compose (`uploads/compose.yaml`), esbuild (seed regeneration), Node smoke test |
 
@@ -183,6 +181,72 @@ frontend and configs after the original Python package was found missing
 from the source bundle; the demo database is seeded from the frontend's
 bundled records and is labelled `demo` by `/api/health`. Details, endpoint
 inventory and mapping tables: `roots/BACKEND_INTEGRATION.md`.
+
+## ML Category Classifier
+
+Automatic cultural category assignment (`categorise.predict`) is enhanced with
+a lightweight, CPU-only, offline-trained scikit-learn classifier while keeping
+the existing lexical keyword classifier as fallback. No external LLM APIs,
+API keys, or online training during requests are used.
+
+- **Architecture:** `FeatureUnion` of word TF-IDF `(1, 2)` and `char_wb`
+  TF-IDF `(3, 5)` (with Unicode accent folding and sublinear TF) into balanced
+  `LogisticRegression(alpha=0.5, class_weight="balanced")`, serialized with
+  `joblib` (`uploads/backend/models/category_classifier.joblib`, 607 KB).
+- **Training data:** 291 real bundled archive records only (250 from
+  `library_entries.json` + 41 from `seed_atlas.json`, zero synthetic data,
+  zero database writes), split 80/20 stratified (`232` train / `59` held-out
+  test) before fitting vectorizers or running 5-fold stratified CV.
+- **Inference & fallback (`uploads/backend/ml_classifier.py`):** Applies NFKC
+  Unicode normalization, title ×2 weighting, minimum 2-word check on raw input,
+  and a zero-vocabulary guard for unseen scripts/languages. Manual category
+  selections (`category_source == "manual"`) are never overridden. If
+  `ROOTS_ML_CLASSIFIER=0`, the model file is missing/corrupt, inference raises,
+  or top probability is below the CV-calibrated threshold (`0.40`),
+  `categorise.predict` falls back transparently to `categorise.lexical_predict`.
+  Text-similarity and duplicate detection remain strictly lexical.
+
+### Evaluation (held-out real archive test set, `n=59`, zero leakage)
+
+| Model | Accuracy | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|
+| Majority baseline (`folktales`) | `0.5763` | `0.1045` | — |
+| Lexical classifier baseline (`38/59` `uncategorised`) | `0.1525` | `0.2648` | — |
+| Selected ML standalone (`lr_hybrid_balanced_a0.5`) | **`0.8475`** | **`0.6881`** | **`0.8412`** |
+| Combined ML (`threshold=0.40`) + lexical fallback (`35` ML / `24` fallback / `17` `uncategorised`) | `0.5932` | `0.4474` | — |
+
+Per-category held-out F1 (ML standalone): `cultural-practices` `1.00` (n=3),
+`folktales` `0.92` (n=34), `traditions` `0.83` (n=6), `festivals` `0.80` (n=6),
+`oral-histories` `0.67` (n=4), `folk-art` `0.60` (n=5),
+`historical-narratives` `0.00` (n=1). Full confusion matrix and CV model
+comparison: `uploads/backend/models/model_metadata.json`.
+
+### Known limitations
+
+- **Class imbalance & zero-shot slugs:** Only 7 of 11 backend taxonomy slugs
+  have labelled archive records (`folktales` 167, `festivals` 31, `traditions`
+  29, `folk-art` 23, `oral-histories` 20, `cultural-practices` 13,
+  `historical-narratives` 8). `mythology`, `legends`, `music-and-dance`, and
+  `rituals` have `0` examples (because the bundled Library edition maps myths,
+  legends, rituals, and folk music into the 7 active slugs).
+- **Multilingual scope:** Training records are written in English (covering
+  global cultures). Non-Latin unseen scripts (e.g., Devanagari, Japanese,
+  Arabic) trigger the zero-vocabulary/low-confidence fallback rather than
+  guessing. Multilingual accuracy is not claimed.
+- **Small test set:** With `n=59` held-out examples (`historical-narratives`
+  has only 1 test item), minority-class F1 scores carry high variance.
+
+### Reproducible training & rollback
+
+```bash
+cd uploads
+python -m ml.train_classifier      # retrains & writes joblib + metadata
+python -m pytest tests/test_ml_classifier.py -v
+```
+
+To disable ML classification without code changes, set `ROOTS_ML_CLASSIFIER=0`
+(or remove `uploads/backend/models/category_classifier.joblib`); the backend
+automatically uses `categorise.lexical_predict`.
 
 ## Limitations
 

@@ -231,8 +231,8 @@ def _score(title: str, text: str) -> dict[str, float]:
     return scores
 
 
-def predict(title: str, text: str) -> dict:
-    """Predict a category for one record.
+def lexical_predict(title: str, text: str) -> dict:
+    """Predict a category for one record using keyword/phrase scoring.
 
     Returns {"category": slug | "uncategorised", "confidence": float,
     "requires_review": bool, "scores": {slug: score}}.
@@ -255,6 +255,24 @@ def predict(title: str, text: str) -> dict:
         "requires_review": not accepted,
         "scores": {k: v for k, v in ranked if v > 0},
     }
+
+
+def predict(title: str, text: str) -> dict:
+    """Predict a category using the trained ML model with lexical fallback.
+
+    Preserves the exact return contract of ``lexical_predict``. If the ML
+    classifier is disabled, missing, fails, or returns low confidence,
+    falls back transparently to ``lexical_predict``.
+    """
+    try:
+        from . import ml_classifier
+
+        ml_result = ml_classifier.predict(title, text)
+        if ml_result is not None:
+            return ml_result
+    except Exception:
+        pass
+    return lexical_predict(title, text)
 
 
 def similarity(text_a: str, text_b: str) -> float:

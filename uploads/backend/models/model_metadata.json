@@ -1,0 +1,325 @@
+{
+  "model_name": "lr_hybrid_balanced_a0.5",
+  "sklearn_version": "1.10.0",
+  "joblib_version": "1.6.0",
+  "trained_at": "2026-12-26T15:59:51.092385+00:00",
+  "random_state": 42,
+  "test_size": 0.2,
+  "train_count": 232,
+  "test_count": 59,
+  "refit_on_full_dataset_count": 291,
+  "classes": [
+    "cultural-practices",
+    "festivals",
+    "folk-art",
+    "folktales",
+    "historical-narratives",
+    "oral-histories",
+    "traditions"
+  ],
+  "confidence_threshold": 0.4,
+  "artifact_bytes": 607470,
+  "dataset": {
+    "total_records": 291,
+    "dropped_invalid_or_duplicate": 0,
+    "source_composition": {
+      "library_entries": 250,
+      "seed_atlas": 41
+    },
+    "class_distribution": {
+      "cultural-practices": 13,
+      "festivals": 31,
+      "folk-art": 23,
+      "folktales": 167,
+      "historical-narratives": 8,
+      "oral-histories": 20,
+      "traditions": 29
+    },
+    "taxonomy_slugs_without_labelled_examples": [
+      "mythology",
+      "legends",
+      "music-and-dance",
+      "rituals"
+    ],
+    "synthetic_records_used": 0
+  },
+  "cv_comparison": [
+    {
+      "model": "dummy_majority",
+      "cv_accuracy": 0.5733,
+      "cv_macro_f1": 0.1041,
+      "cv_weighted_f1": 0.4178
+    },
+    {
+      "model": "mnb_word_a0.3",
+      "cv_accuracy": 0.5733,
+      "cv_macro_f1": 0.1041,
+      "cv_weighted_f1": 0.4178
+    },
+    {
+      "model": "mnb_word_a0.1",
+      "cv_accuracy": 0.5862,
+      "cv_macro_f1": 0.1412,
+      "cv_weighted_f1": 0.4454
+    },
+    {
+      "model": "cnb_word_a0.5",
+      "cv_accuracy": 0.6595,
+      "cv_macro_f1": 0.3529,
+      "cv_weighted_f1": 0.5787
+    },
+    {
+      "model": "cnb_word_a0.3",
+      "cv_accuracy": 0.7112,
+      "cv_macro_f1": 0.4676,
+      "cv_weighted_f1": 0.657
+    },
+    {
+      "model": "cnb_hybrid_a0.5",
+      "cv_accuracy": 0.7414,
+      "cv_macro_f1": 0.5028,
+      "cv_weighted_f1": 0.7003
+    },
+    {
+      "model": "lr_word_balanced_a0.5",
+      "cv_accuracy": 0.6681,
+      "cv_macro_f1": 0.3747,
+      "cv_weighted_f1": 0.5938
+    },
+    {
+      "model": "lr_word_balanced_a0.25",
+      "cv_accuracy": 0.6595,
+      "cv_macro_f1": 0.3571,
+      "cv_weighted_f1": 0.5801
+    },
+    {
+      "model": "lr_word_balanced_a0.125",
+      "cv_accuracy": 0.6466,
+      "cv_macro_f1": 0.3297,
+      "cv_weighted_f1": 0.5584
+    },
+    {
+      "model": "lr_word_unweighted_a0.25",
+      "cv_accuracy": 0.5733,
+      "cv_macro_f1": 0.1041,
+      "cv_weighted_f1": 0.4178
+    },
+    {
+      "model": "lr_hybrid_balanced_a0.5",
+      "cv_accuracy": 0.7457,
+      "cv_macro_f1": 0.5664,
+      "cv_weighted_f1": 0.7184
+    },
+    {
+      "model": "lr_hybrid_balanced_a0.25",
+      "cv_accuracy": 0.7371,
+      "cv_macro_f1": 0.5479,
+      "cv_weighted_f1": 0.7075
+    },
+    {
+      "model": "lr_hybrid_unweighted_a0.25",
+      "cv_accuracy": 0.6466,
+      "cv_macro_f1": 0.2961,
+      "cv_weighted_f1": 0.555
+    }
+  ],
+  "held_out_test_metrics": {
+    "accuracy": 0.8475,
+    "macro_f1": 0.6881,
+    "weighted_f1": 0.8412,
+    "per_class": {
+      "cultural-practices": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 3
+      },
+      "festivals": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 6
+      },
+      "folk-art": {
+        "precision": 0.6,
+        "recall": 0.6,
+        "f1": 0.6,
+        "support": 5
+      },
+      "folktales": {
+        "precision": 0.8684,
+        "recall": 0.9706,
+        "f1": 0.9167,
+        "support": 34
+      },
+      "historical-narratives": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1
+      },
+      "oral-histories": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 4
+      },
+      "traditions": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "support": 6
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "cultural-practices",
+        "festivals",
+        "folk-art",
+        "folktales",
+        "historical-narratives",
+        "oral-histories",
+        "traditions"
+      ],
+      "matrix": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          33,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          5
+        ]
+      ]
+    }
+  },
+  "baselines_on_held_out_test": {
+    "majority_class": {
+      "predicted_class": "folktales",
+      "accuracy": 0.5763,
+      "macro_f1": 0.1045
+    },
+    "lexical_classifier": {
+      "accuracy": 0.1525,
+      "macro_f1_over_true_labels": 0.2648,
+      "coverage": 0.3559,
+      "uncategorised_count": 38
+    }
+  },
+  "threshold_sweep_cv_oof": [
+    {
+      "threshold": 0.25,
+      "coverage": 0.9095,
+      "accuracy_on_covered": 0.7867
+    },
+    {
+      "threshold": 0.3,
+      "coverage": 0.7974,
+      "accuracy_on_covered": 0.8432
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.6379,
+      "accuracy_on_covered": 0.8919
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.5086,
+      "accuracy_on_covered": 0.9237
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.3664,
+      "accuracy_on_covered": 0.9529
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.2629,
+      "accuracy_on_covered": 0.9672
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.1552,
+      "accuracy_on_covered": 0.9722
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.0603,
+      "accuracy_on_covered": 0.9286
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.0086,
+      "accuracy_on_covered": 1.0
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "accuracy_on_covered": 0.0
+    }
+  ],
+  "combined_ml_plus_lexical_held_out_test": {
+    "threshold": 0.4,
+    "ml_used_count": 35,
+    "lexical_fallback_count": 24,
+    "ml_coverage": 0.5932,
+    "accuracy": 0.5932,
+    "macro_f1_over_true_labels": 0.4474,
+    "uncategorised_count": 17
+  }
+}

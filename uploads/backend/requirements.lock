@@ -10,6 +10,8 @@ argon2-cffi==25.1.0
 email-validator==2.4.0
 python-dotenv==1.2.4
 pydantic==2.14.4
+scikit-learn==1.10.0
+joblib==1.6.0
 # Transitive essentials (resolved by pip):
 # starlette, anyio, sniffio, idna, httptools, uvloop, watchfiles, websockets,
 # argon2-cffi-bindings, cffi, pycparser, dnspython, greenlet, annotated-types,
